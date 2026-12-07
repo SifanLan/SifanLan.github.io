@@ -1,0 +1,66 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../utils/site';
+export async function getStaticPaths() { return (await getCollection('projects')).map((project) => ({ params: { id: project.id }, props: { project } })); }
+const { project } = Astro.props;
+const { Content, headings } = await render(project);
+const hasLinks = Boolean(project.data.repo || project.data.demo || project.data.paper || project.data.dataset);
+const videos = project.data.videoSlots ?? [];
+const videoGroups = [
+  { title: 'Simulation', videos: videos.filter((video) => video.kind === 'simulation') },
+  { title: 'Real-Robot Experiments', videos: videos.filter((video) => video.kind === 'real') },
+  { title: '', videos: videos.filter((video) => !video.kind) }
+].filter((group) => group.videos.length > 0);
+---
+<BaseLayout title={project.data.title} description={project.data.summary} image={project.data.cover}>
+  <header class="page-head container"><p class="eyebrow"><span>Project</span>{project.data.year && ` / ${project.data.year}`}{project.data.placeholder && ' / Example content'}</p><h1>{project.data.title}</h1><p>{project.data.summary}</p>{project.data.award && <p class="project-award">{project.data.award}</p>}<div class="article-meta"><span>{project.data.role}</span>{project.data.status && <span>{project.data.status}</span>}<span>{project.data.team}</span></div><div class="tags">{project.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div></header>
+  {project.data.cover && project.data.coverFit === 'contain' ? (
+    <figure class="container project-figure">
+      <img src={url(project.data.cover)} alt={project.data.coverAlt ?? ''} />
+    </figure>
+  ) : (
+    <div class="container project-visual" data-index="SYSTEM / OVERVIEW" style="aspect-ratio:4/3; max-height:720px">
+      {project.data.cover && <img src={url(project.data.cover)} alt={project.data.coverAlt ?? ''} />}
+    </div>
+  )}
+  {videoGroups.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Video Demonstrations</h2>
+          <span class="muted">{videos.length === 1 ? '1 demonstration' : `${videos.length} demonstrations`}</span>
+        </div>
+        {videoGroups.map((group) => (
+          <div class="video-group">
+            {group.title && <h3>{group.title}</h3>}
+            <div class:list={['video-grid', { 'video-grid-single': group.title && group.videos.length === 1 }]}>
+              {group.videos.map((video, index) => {
+                const VideoHeading = group.title ? 'h4' : 'h3';
+                return (
+                  <article class="video-card">
+                    {video.src ? (
+                      <video class:list={{ 'video-portrait': video.portrait }} controls autoplay muted loop playsinline preload="metadata" poster={video.poster ? url(video.poster) : undefined} aria-label={video.title}>
+                        <source src={url(video.src)} type="video/mp4" />
+                        Your browser does not support embedded video.
+                      </video>
+                    ) : (
+                      <div class="video-placeholder" aria-label={`${video.title} video placeholder`}>
+                        <span class="video-number">VIDEO {String(index + 1).padStart(2, '0')}</span>
+                        <span class="play-mark" aria-hidden="true">▶</span>
+                        <span class="muted">Video to be added</span>
+                      </div>
+                    )}
+                    <VideoHeading>{video.title}</VideoHeading>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+  {project.data.mediaGallery && project.data.mediaGallery.length > 0 && <section class="section"><div class="container"><div class="section-head"><h2>Project Gallery</h2><span class="muted">System, prototype, and recognition</span></div><div class="media-gallery">{project.data.mediaGallery.map((item) => <figure class="media-item"><img src={url(item.src)} alt={item.alt} loading="lazy" /><figcaption>{item.title}</figcaption></figure>)}</div></div></section>}
+  <section class="section"><div class="container article-shell"><article class="prose"><Content />{hasLinks && <><h2>Links</h2><div class="project-links">{project.data.repo && <a href={project.data.repo}>GitHub ↗</a>}{project.data.demo && <a href={project.data.demo}>Demo ↗</a>}{project.data.paper && <a href={project.data.paper}>Paper ↗</a>}{project.data.dataset && <a href={project.data.dataset}>Dataset ↗</a>}</div></>}</article><aside class="toc"><strong>Project Index</strong><ul>{headings.filter((h) => h.depth <= 3).map((h) => <li data-depth={h.depth}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></aside></div></section>
+</BaseLayout>

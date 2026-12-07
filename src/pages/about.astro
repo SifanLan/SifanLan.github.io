@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { url } from '../utils/site';
+---
+<BaseLayout title="About" description={`About ${profile.name}, a graduate researcher in embodied intelligence.`}>
+  <header class="page-head container"><p class="eyebrow">Profile / 01</p><h1>About</h1><p>A researcher profile shaped around questions, work, and the ideas behind it.</p></header>
+  <section class="section"><div class="container profile-grid">
+    <aside>
+      <div class="portrait">
+        <img src={url('/images/profile/portrait.jpg')} alt={profile.name} width="1706" height="1279" />
+      </div>
+    </aside>
+    <div>
+      <h2>{profile.role}</h2><p>{profile.bio}</p><p class="muted">{profile.extendedBio}</p>
+      <div class="footer-links"><a href={`mailto:${profile.email}`}>Email ↗</a><a href={profile.socials.github}>GitHub ↗</a><a href={profile.socials.xiaohongshu}>Xiaohongshu ↗</a></div>
+      <h2 style="margin-top:4rem">Education</h2>{profile.education.map((item) => <div class="timeline-item"><span>{item.period}</span><div><strong>{item.degree}</strong><p>{item.institution}</p></div></div>)}
+      <h2 style="margin-top:4rem">Selected Experience</h2>{profile.experience.map((item) => <div class="timeline-item"><span>{item.period}</span><div><strong>{item.role} · {item.organization}</strong><p>{item.detail}</p></div></div>)}
+      <h2 style="margin-top:4rem">Technical Interests</h2><div class="tags">{profile.technicalInterests.map((item) => <span class="tag">{item}</span>)}</div>
+    </div>
+  </div></section>
+</BaseLayout>
+
+<style>
+  .portrait {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portrait img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    /* Frame a 680 × 850 region starting at (405, 300) in the original. */
+    width: calc(1706 / 680 * 100%);
+    max-width: none;
+    height: auto;
+    transform: translate(calc(-405 / 1706 * 100%), calc(-300 / 1279 * 100%));
+  }
+</style>

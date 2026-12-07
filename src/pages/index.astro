@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import NoteRow from '../components/NoteRow.astro';
+import { profile } from '../data/profile';
+import { currentlyExploring, researchThemes, researchLog } from '../data/research';
+import { url } from '../utils/site';
+import { getProjectsInDisplayOrder } from '../utils/projects';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 4);
+const projects = await getProjectsInDisplayOrder();
+---
+<BaseLayout>
+  <section class="container hero">
+    <div>
+      <p class="eyebrow">Researcher × Creator</p>
+      <h1>{profile.name}</h1>
+      <p class="role"><span class="hero-university">{profile.university}</span>{profile.role}</p>
+      <p class="lede">Exploring how intelligent agents perceive, reason, and act in the physical world.</p>
+      <div class="hero-actions"><a class="button" href={url('/projects/')}>View Projects</a><a class="button secondary" href={url('/notes/')}>Read Notes</a></div>
+      <div class="hero-links"><a href={profile.socials.github}>GitHub ↗</a><a href={`mailto:${profile.email}`}>Email ↗</a><a href={profile.socials.xiaohongshu}>Xiaohongshu ↗</a></div>
+    </div>
+    <div class="hero-portrait">
+      <img src={url('/images/profile/portrait.jpg')} alt={profile.name} width="1706" height="1279" fetchpriority="high" />
+    </div>
+  </section>
+
+  <section class="section"><div class="container">
+    <div class="section-head"><h2>Projects</h2><a class="section-link" href={url('/projects/')}>Project archive →</a></div>
+    <div class="project-list">{projects.map((project, index) => <ProjectCard project={project} index={index + 1} />)}</div>
+  </div></section>
+
+  <section class="section"><div class="container">
+    <div class="section-head"><h2>Currently Exploring</h2><span class="muted">A live research index</span></div>
+    <div class="explore-grid">{currentlyExploring.map((item) => <div class="explore-row"><span class="explore-number">{item.number}</span><h3>{item.title}</h3><p><strong>{item.label}</strong>{item.detail}</p></div>)}</div>
+  </div></section>
+
+  <section class="section"><div class="container">
+    <p class="eyebrow">Research interests</p>
+    <div class="theme-cloud">{researchThemes.map((theme) => <span>{theme}</span>)}</div>
+  </div></section>
+
+  <section class="section"><div class="container">
+    <div class="section-head"><h2>Latest Notes</h2><a class="section-link" href={url('/notes/')}>View all notes →</a></div>
+    <div class="notes-list">{notes.map((note) => <NoteRow note={note} />)}</div>
+  </div></section>
+
+  <section class="section"><div class="container">
+    <div class="section-head"><h2>Research Log</h2><span class="muted">Updated in src/data/research.ts</span></div>
+    <div class="log-grid">{researchLog.map((entry) => <div class="log-item"><strong>{entry.label}</strong><span>{entry.text}</span></div>)}</div>
+  </div></section>
+
+  <section class="section"><div class="container profile-grid">
+    <div><p class="eyebrow">About</p><h2>A working record of research in progress.</h2></div>
+    <div><p>{profile.bio}</p><p class="muted">{profile.extendedBio}</p><a class="section-link" href={url('/about/')}>More about me →</a></div>
+  </div></section>
+</BaseLayout>
+
+<style>
+  .hero-university {
+    display: block;
+    color: var(--ink);
+  }
+
+  .hero-portrait {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .hero-portrait img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    /* Frame an 860 × 860 region around the subject and coastline. */
+    width: calc(1706 / 860 * 100%);
+    max-width: none;
+    height: auto;
+    transform: translate(calc(-310 / 1706 * 100%), calc(-235 / 1279 * 100%));
+  }
+</style>

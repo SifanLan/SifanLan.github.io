@@ -1,0 +1,15 @@
+---
+import { profile } from '../data/profile';
+import { url } from '../utils/site';
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div><strong>{profile.name}</strong><br /><span>Researcher × Creator</span></div>
+    <div class="footer-links">
+      <a href={url('/rss.xml')}>RSS</a>
+      <a href={`mailto:${profile.email}`}>Email</a>
+      <a href={profile.socials.github}>GitHub</a>
+      <span>© {new Date().getFullYear()}</span>
+    </div>
+  </div>
+</footer>

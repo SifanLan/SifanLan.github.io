@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import readingTime from 'reading-time';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, url } from '../../utils/site';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+const { note } = Astro.props;
+const { Content, headings } = await render(note);
+const allNotes = (await getCollection('notes', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const index = allNotes.findIndex((entry) => entry.id === note.id);
+const previous = allNotes[index + 1];
+const next = allNotes[index - 1];
+const related = allNotes.filter((entry) => entry.id !== note.id && entry.data.tags.some((tag) => note.data.tags.includes(tag))).slice(0, 3);
+const minutes = Math.max(1, Math.ceil(readingTime(note.body ?? '').minutes));
+const shareText = `${note.data.socialTitle ?? note.data.title}\n\n${note.data.socialSummary ?? note.data.summary}\n\n${note.data.tags.map((tag) => `#${tag.replace(/\s+/g, '')}`).join(' ')}\n\n${new URL(url(`/notes/${note.id}/`), Astro.site)}`;
+---
+<BaseLayout title={note.data.title} description={note.data.summary} article>
+  <header class="page-head reading">
+    <p class="eyebrow">{note.data.category} / {note.data.language.toUpperCase()}</p><h1>{note.data.title}</h1><p>{note.data.summary}</p>
+    <div class="article-meta"><time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>{note.data.updated && <span>Updated {formatDate(note.data.updated)}</span>}<span>{minutes} min read</span></div>
+    <div class="tags">{note.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+  </header>
+  <section class="section"><div class="container article-shell">
+    <article class="prose"><Content />
+      <footer class="article-footer">
+        {(note.data.socialTitle || note.data.socialSummary) && <div class="share-box"><strong>Share Summary</strong><p class="muted">Copy a ready-to-edit title, summary, tags, and canonical link.</p><button class="button secondary" id="copy-share" data-share={shareText}>Copy share text</button><span id="copy-status" aria-live="polite" style="margin-left:1rem"></span></div>}
+        {related.length > 0 && <><h2>Related notes</h2><ul>{related.map((entry) => <li><a href={url(`/notes/${entry.id}/`)}>{entry.data.title}</a></li>)}</ul></>}
+        <nav class="prev-next" aria-label="Previous and next notes">{previous ? <a href={url(`/notes/${previous.id}/`)}><span class="muted">Previous</span><br /><strong>{previous.data.title}</strong></a> : <span></span>}{next && <a href={url(`/notes/${next.id}/`)}><span class="muted">Next</span><br /><strong>{next.data.title}</strong></a>}</nav>
+      </footer>
+    </article>
+    <aside class="toc" aria-label="Table of contents"><strong>On this page</strong><ul>{headings.filter((h) => h.depth <= 3).map((heading) => <li data-depth={heading.depth}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul></aside>
+  </div></section>
+  <script>
+    document.querySelector<HTMLButtonElement>('#copy-share')?.addEventListener('click', async (event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      await navigator.clipboard.writeText(button.dataset.share ?? '');
+      const status = document.querySelector('#copy-status'); if (status) status.textContent = 'Copied';
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+import { url } from '../utils/site';
+const { project, index = 1 } = Astro.props;
+---
+<article class="project-card" data-filter-item data-tags={project.data.tags.join(' ').toLowerCase()}>
+  <a class:list={['project-visual', { 'project-visual-contain': project.data.coverFit === 'contain' }]} href={url(`/projects/${project.id}/`)} data-index={`P—${String(index).padStart(2, '0')}`} aria-label={`Open ${project.data.title}`}>
+    {project.data.cover && <img src={url(project.data.cover)} alt={project.data.coverAlt ?? ''} loading="lazy" />}
+  </a>
+  <div>
+    <div class="project-meta">{project.data.year && <span>{project.data.year}</span>}{project.data.status && <span>{project.data.status}</span>}{project.data.placeholder && <span class="placeholder">Example</span>}</div>
+    <h3><a href={url(`/projects/${project.id}/`)}>{project.data.title}</a></h3>
+    <p class="problem">{project.data.description}</p>
+    <p class="muted">{project.data.summary}</p>
+    {project.data.award && <p class="project-award">{project.data.award}</p>}
+    <div class="tags">{project.data.tags.map((tag: string) => <span class="tag">{tag}</span>)}</div>
+    <div class="project-links">
+      <a href={url(`/projects/${project.id}/`)}>Case study →</a>
+      {project.data.repo && <a href={project.data.repo}>GitHub ↗</a>}
+      {project.data.demo && <a href={project.data.demo}>Demo ↗</a>}
+      {project.data.paper && <a href={project.data.paper}>Paper ↗</a>}
+    </div>
+  </div>
+</article>

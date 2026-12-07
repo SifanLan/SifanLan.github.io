@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { currentQuestions, currentlyExploring, researchThemes } from '../data/research';
+---
+<BaseLayout title="Research" description="Research interests, current questions, reading, and publications in embodied AI.">
+  <header class="page-head container"><p class="eyebrow">Research / 01</p><h1>Questions before claims.</h1><p>My work centers on agents that connect perception and language to useful action in the physical world.</p></header>
+  <section class="section"><div class="container"><div class="section-head"><h2>Research Interests</h2></div>
+    {researchThemes.slice(0, 5).map((theme, i) => <div class="research-theme"><span>0{i + 1}</span><div><h3>{theme}</h3><p class="muted">Investigating representations, learning signals, and evaluation methods that help embodied agents behave reliably beyond their training conditions.</p></div></div>)}
+  </div></section>
+  <section class="section"><div class="container profile-grid"><div><p class="eyebrow">Current Questions</p><h2>Problems I keep returning to.</h2></div><ol>{currentQuestions.map((q) => <li style="margin-bottom:1.2rem">{q}</li>)}</ol></div></section>
+  <section class="section"><div class="container"><div class="section-head"><h2>Currently Reading</h2></div><div class="explore-grid">{currentlyExploring.map((item) => <div class="explore-row"><span class="explore-number">{item.number}</span><h3>{item.title}</h3><p>{item.detail}</p></div>)}</div></div></section>
+  <section class="section"><div class="container"><div class="section-head"><h2>Publications</h2></div><div class="empty-state"><strong>No publications listed yet.</strong><br />This section is intentionally empty—not a list of invented work. Add future entries through a typed data file or content collection.</div></div></section>
+</BaseLayout>

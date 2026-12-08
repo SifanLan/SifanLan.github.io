@@ -1,0 +1,83 @@
+---
+import { url } from '../utils/site';
+
+interface Props {
+  components: string;
+  robot: string;
+  robotAlt: string;
+}
+
+const { components, robot, robotAlt } = Astro.props;
+---
+
+<div class="container assembly">
+  <figure class="assembly-stage">
+    <a href={url(components)} aria-label="Open the full-size component overview">
+      <img src={url(components)} alt="Overview of 46 component photos and one mobile base photo" />
+    </a>
+    <figcaption>Component overview</figcaption>
+  </figure>
+  <div class="assembly-transition">
+    <span class="assembly-arrow" aria-hidden="true">→</span>
+    <span>Assembly</span>
+  </div>
+  <figure class="assembly-stage">
+    <img src={url(robot)} alt={robotAlt} />
+    <figcaption>Assembled mobile manipulator</figcaption>
+  </figure>
+</div>
+
+<style>
+  .assembly {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    margin-bottom: 3rem;
+  }
+
+  .assembly-stage {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .assembly-stage a,
+  .assembly-stage img {
+    display: block;
+  }
+
+  .assembly-stage img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+  }
+
+  .assembly-stage figcaption {
+    margin-top: 0.65rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .assembly-transition {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .assembly-arrow {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1;
+  }
+
+  @media (max-width: 700px) {
+    .assembly {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .assembly-arrow {
+      transform: rotate(90deg);
+    }
+  }
+</style>

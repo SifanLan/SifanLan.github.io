@@ -33,6 +33,7 @@ const projects = defineCollection({
     cover: z.string().optional(),
     coverFit: z.enum(['cover', 'contain']).optional(),
     coverAlt: z.string().optional(),
+    assemblyOverview: z.string().optional(),
     award: z.string().optional(),
     videoSlots: z.array(z.object({
       title: z.string(),

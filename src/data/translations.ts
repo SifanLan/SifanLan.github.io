@@ -1,4 +1,7 @@
 export const translations: Record<string, string> = {
+  'Component overview': '零部件总览',
+  'Assembly': '组装',
+  'Assembled mobile manipulator': '组装完成的移动操作机器人',
   'TidyBot++: Holonomic Mobile Manipulator': 'TidyBot++：全向移动操作机器人系统',
   'End-to-end hardware and software reproduction of the CoRL 2024 project.': '原项目发表于 CoRL 2024 · 软硬件全流程复现',
   'Built the MuJoCo simulation and physical robot, then deployed a Diffusion Policy trained on teleoperated demonstrations.': '搭建 MuJoCo 仿真与真机平台，实现全向底盘和 Franka 机械臂协同控制，并将基于遥操作示范训练的 Diffusion Policy 部署到真机。',

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectAssembly from '../../components/ProjectAssembly.astro';
 import { url } from '../../utils/site';
 export async function getStaticPaths() { return (await getCollection('projects')).map((project) => ({ params: { id: project.id }, props: { project } })); }
 const { project } = Astro.props;
@@ -16,7 +17,9 @@ const videoGroups = [
 ---
 <BaseLayout title={project.data.title} description={project.data.summary} image={project.data.cover}>
   <header class="page-head container"><p class="eyebrow"><span>Project</span>{projectDate && ` / ${projectDate}`}{project.data.placeholder && ' / Example content'}</p><h1>{project.data.title}</h1><p>{project.data.summary}</p>{project.data.award && <p class="project-award">{project.data.award}</p>}<div class="article-meta"><span>{project.data.role}</span>{project.data.status && <span>{project.data.status}</span>}<span>{project.data.team}</span></div><div class="tags">{project.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div></header>
-  {project.data.cover && project.data.coverFit === 'contain' ? (
+  {project.data.assemblyOverview && project.data.cover ? (
+    <ProjectAssembly components={project.data.assemblyOverview} robot={project.data.cover} robotAlt={project.data.coverAlt ?? ''} />
+  ) : project.data.cover && project.data.coverFit === 'contain' ? (
     <figure class="container project-figure">
       <img src={url(project.data.cover)} alt={project.data.coverAlt ?? ''} />
     </figure>

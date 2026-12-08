@@ -10,6 +10,7 @@ tags: ["Mobile Manipulation", "MuJoCo", "Franka", "Diffusion Policy"]
 cover: "/images/projects/tidybot-plus-plus/cover.jpg"
 coverFit: "contain"
 coverAlt: "The reproduced TidyBot++ platform with a Franka arm mounted on its holonomic mobile base"
+assemblyOverview: "/images/projects/tidybot-plus-plus/components-overview.jpg"
 videoSlots:
   - title: "Lateral translation"
     kind: "real"

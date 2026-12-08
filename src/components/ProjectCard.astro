@@ -7,7 +7,7 @@ const { project, index = 1 } = Astro.props;
     {project.data.cover && <img src={url(project.data.cover)} alt={project.data.coverAlt ?? ''} loading="lazy" />}
   </a>
   <div>
-    <div class="project-meta">{project.data.year && <span>{project.data.year}</span>}{project.data.status && <span>{project.data.status}</span>}{project.data.placeholder && <span class="placeholder">Example</span>}</div>
+    <div class="project-meta">{(project.data.period ?? project.data.year) && <span>{project.data.period ?? project.data.year}</span>}{project.data.status && <span>{project.data.status}</span>}{project.data.placeholder && <span class="placeholder">Example</span>}</div>
     <h3><a href={url(`/projects/${project.id}/`)}>{project.data.title}</a></h3>
     <p class="problem">{project.data.description}</p>
     <p class="muted">{project.data.summary}</p>
